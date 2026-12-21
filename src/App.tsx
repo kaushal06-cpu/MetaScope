@@ -114,7 +114,6 @@ export default function App() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
-  const [toolNotice, setToolNotice] = useState<string | null>(null);
   const [allowedCategories, setAllowedCategories] = useState<string[] | undefined>(undefined);
   const [chunkSizeBytes, setChunkSizeBytes] = useState<number>(5 * 1024 * 1024);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -182,19 +181,10 @@ export default function App() {
       if (!mounted) return;
       if (!health.ok) {
         setHealthError(health.error ?? 'API not reachable: check VITE_API_BASE_URL / CORS_ORIGIN');
-        setToolNotice(null);
       } else {
         setHealthError(null);
         setChunkSizeBytes(health.chunkSizeMb * 1024 * 1024);
         setAllowedCategories(health.allowedCategories);
-        const missing: string[] = [];
-        if (health.toolStatus && !health.toolStatus.exiftool.available) {
-          missing.push('ExifTool is unavailable — deep EXIF/IPTC/XMP extraction for images, RAW, audio, video, and documents, and metadata stripping (/api/strip) are disabled.');
-        }
-        if (health.toolStatus && (!health.toolStatus.ffmpeg.available || !health.toolStatus.ffprobe.available)) {
-          missing.push('ffmpeg/ffprobe is unavailable — detailed video stream metadata (MP4, MOV, MKV, AVI, WEBM, 3GP) and server-side thumbnails are disabled.');
-        }
-        setToolNotice(missing.length > 0 ? missing.join(' ') : null);
       }
     });
     return () => {
@@ -739,26 +729,6 @@ export default function App() {
               type="button"
               onClick={() => setHealthError(null)}
               aria-label="Dismiss API status banner"
-              className="shrink-0 opacity-70 hover:opacity-100"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {toolNotice && !healthError && (
-          <div
-            role="status"
-            className="mb-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Some optional server analysis tools are missing</p>
-              <p className="mt-0.5 opacity-90">{toolNotice}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setToolNotice(null)}
-              aria-label="Dismiss tool availability notice"
               className="shrink-0 opacity-70 hover:opacity-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
