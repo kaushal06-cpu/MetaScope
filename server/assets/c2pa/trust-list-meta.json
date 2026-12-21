@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/c2pa-org/conformance-public",
+  "commitSha": "c68494b5954bcd19ec528d092377665ae9f62879",
+  "trustListDate": "2026-11-26T01:19:43Z",
+  "fetchedAt": "2026-12-20T10:30:00Z",
+  "files": {
+    "C2PA-TRUST-LIST.pem": {
+      "url": "https://raw.githubusercontent.com/c2pa-org/conformance-public/c68494b5954bcd19ec528d092377665ae9f62879/trust-list/C2PA-TRUST-LIST.pem",
+      "sha256": "62673a9e68e30f953eda65b4171e980ee111e1f12385989b1230fdfe787bfae8"
+    },
+    "C2PA-TSA-TRUST-LIST.pem": {
+      "url": "https://raw.githubusercontent.com/c2pa-org/conformance-public/c68494b5954bcd19ec528d092377665ae9f62879/trust-list/C2PA-TSA-TRUST-LIST.pem",
+      "sha256": "eca8347ee71e31d226e00c85b15aca356116fefe6c26ed8c0ee1f954115b1990"
+    }
+  }
+}

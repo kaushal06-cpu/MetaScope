@@ -1,0 +1,24 @@
+{
+  "modelName": "capcheck/ai-image-detection (onnx-community int8)",
+  "repoId": "onnx-community/ai-image-detection-ONNX",
+  "revision": "e3cfe99f2841930a040a6281682c10c989965603",
+  "file": "onnx/model_int8.onnx",
+  "localFile": "capcheck-vit-cifake-int8.onnx",
+  "version": "1.0-int8",
+  "license": "Apache-2.0",
+  "architecture": "ViTForImageClassification (ViT-Base patch16 224x224, int8 ONNX, 2 logits REAL/FAKE)",
+  "sha256": "08b349f1b535f2f0cc2a8610bbf57c27593a0364e78b6c91205c0ff2bf29d714",
+  "sizeBytes": 87333629,
+  "preprocessing": {
+    "size": 224,
+    "imageMean": [0.5, 0.5, 0.5],
+    "imageStd": [0.5, 0.5, 0.5]
+  },
+  "output": {
+    "id2label": { "0": "REAL", "1": "FAKE" },
+    "activation": "softmax_fake_equiv_sigmoid_logit_diff",
+    "meaning": "logit[1] - logit[0] passed through sigmoid equals 2-class softmax P(FAKE)"
+  },
+  "trainingScope": "CIFAKE (32x32 upscaled CIFAR-10 / Stable Diffusion 1.4)",
+  "role": "comparative_benchmark"
+}

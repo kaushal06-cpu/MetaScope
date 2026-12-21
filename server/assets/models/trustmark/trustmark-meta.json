@@ -1,0 +1,18 @@
+{
+  "name": "Adobe Trustmark",
+  "variant": "Q",
+  "version": "BCH_5",
+  "source": "https://cai-watermark.adobe.net/watermarking/trustmark-models/",
+  "library": "@contentauth/c2pa-node",
+  "notes": "Public invisible watermark decoder/encoder ONNX models published by Adobe for Content Credentials (Trustmark). Bundled locally so zero outbound network requests occur at runtime. Note: proprietary watermarks such as Google SynthID (image/video/audio) do NOT have public local decoders.",
+  "files": {
+    "decoder_Q.onnx": {
+      "url": "https://cai-watermark.adobe.net/watermarking/trustmark-models/decoder_Q.onnx",
+      "sha256": "ee3268f057c9dabef680e169302f5973d0589feea86189ed229a896cc3aa88df"
+    },
+    "encoder_Q.onnx": {
+      "url": "https://cai-watermark.adobe.net/watermarking/trustmark-models/encoder_Q.onnx",
+      "sha256": "19b3d1b25836130ffd78775a8f61539f993375d1823ef0e59ba5b8dffb4f892d"
+    }
+  }
+}

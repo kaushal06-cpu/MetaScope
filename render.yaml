@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: metascope
+    runtime: docker
+    plan: standard
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: TRUST_PROXY
+        value: "1"
+      # Set CORS_ORIGIN to your frontend URL when deploying the frontend separately (e.g. Vercel).
+      # Leave empty when serving frontend + backend together from this Render service.
+      - key: CORS_ORIGIN
+        sync: false
+      # Optional Redis connection string for restart-safe job status caching
+      - key: REDIS_URL
+        sync: false
+      - key: MAX_UPLOAD_GB
+        value: "2"
+      - key: PER_USER_QUOTA_GB
+        value: "5"
+      - key: UPLOAD_CHUNK_MB
+        value: "5"
+      # Local bundled ONNX detector ships in the Docker image.
+      # Uses the standard plan (2 GB RAM) so ONNX Runtime has at least 1 GB RAM headroom.
+      - key: PIXEL_DETECTOR
+        value: onnx

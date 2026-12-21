@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.github
+eval/
+screenshots/
+tests/corpus
+*.log
+.env*
+bun.lock

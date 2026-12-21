@@ -1,0 +1,317 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  software-correctness:
+    name: Software Correctness (Lint, Unit, Build, E2E, UI)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg & exiftool)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libimage-exiftool-perl
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache verified ONNX model assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            server/assets/models/*.onnx
+            server/assets/models/trustmark/*.onnx
+          key: metascope-onnx-${{ hashFiles('server/assets/models/*.json', 'server/assets/models/trustmark/*.json') }}
+
+      - name: Download & verify ONNX model assets (incl. Trustmark & capcheck)
+        run: |
+          npx tsx scripts/fetch-models.ts --include-comparative
+          npx tsx scripts/fetch-models.ts --verify-only
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Run unit, regression & forensic tests
+        run: npm test
+
+      - name: Verify Python reference script syntax
+        run: python3 -m py_compile scripts/verify_png_forensics.py
+
+      - name: Build production client & server bundles
+        run: npm run build
+
+      - name: Run end-to-end corpus & API tests
+        run: npm run test:e2e
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright UI smoke tests
+        run: |
+          npx tsx scripts/make-corpus.ts tests/corpus
+          NODE_ENV=production PORT=3000 npm start &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true; rm -rf tests/corpus" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/smoke.spec.ts
+
+  model-validation:
+    name: Model Integrity & Evaluation Manifest Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache verified ONNX model assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            server/assets/models/*.onnx
+            server/assets/models/trustmark/*.onnx
+          key: metascope-onnx-${{ hashFiles('server/assets/models/*.json', 'server/assets/models/trustmark/*.json') }}
+
+      - name: Download & verify pinned ONNX model checksums
+        run: |
+          npx tsx scripts/fetch-models.ts --include-comparative
+          npx tsx scripts/fetch-models.ts --verify-only
+
+      - name: Verify manifest consistency & canonical dataset with perceptual near-duplicate check
+        run: |
+          npx tsx scripts/build-eval-dataset.ts --check-consistency eval/manifest.json eval/manifest-splits.json
+          npx tsx scripts/build-eval-dataset.ts --verify eval/manifest-splits.json --check-near-duplicates > /tmp/manifest-check.json
+          cat /tmp/manifest-check.json
+          node -e '
+            const fs = require("fs");
+            const r = JSON.parse(fs.readFileSync("/tmp/manifest-check.json", "utf8"));
+            if (!r.ok) throw new Error("Manifest verification failed: " + JSON.stringify(r.errors));
+            if (!r.nearDuplicateCheckExecuted) throw new Error("Perceptual near-duplicate check was NOT executed.");
+            if ((r.dhashFailures || []).length > 0) throw new Error("dHash failures detected: " + JSON.stringify(r.dhashFailures));
+            if ((r.crossSplitNearDuplicateLeaks || []).length > 0) throw new Error("Cross-split near-duplicate leaks detected.");
+            if (!r.benchmarkEligible) {
+              console.log("::warning title=Evaluation dataset below benchmark target::Dataset is not benchmark-eligible (actualCount=" + r.actualCount + "/" + r.targetCount + ", realTargetMet=" + r.realTargetMet + ", aiTargetMet=" + r.aiTargetMet + ", generatorFamiliesMet=" + r.generatorFamiliesMet + "). Passing CI does NOT certify detector accuracy.");
+            }
+          '
+          echo "Commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Model checksums verified (see fetch-models output above)." >> "$GITHUB_STEP_SUMMARY"
+
+  evaluation:
+    name: Model Evaluation & Artifact Freshness Gate
+    runs-on: ubuntu-latest
+    needs: model-validation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache verified ONNX model assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            server/assets/models/*.onnx
+            server/assets/models/trustmark/*.onnx
+          key: metascope-onnx-${{ hashFiles('server/assets/models/*.json', 'server/assets/models/trustmark/*.json') }}
+
+      - name: Download & verify pinned ONNX model checksums
+        run: |
+          npx tsx scripts/fetch-models.ts --include-comparative
+          npx tsx scripts/fetch-models.ts --verify-only
+
+      - name: Fail if committed evaluation report is stale or violates advisory-only policy
+        run: npx tsx scripts/eval-ai-detector.ts --verify-report=docs/evaluation-results.json
+
+      - name: Run fresh model evaluation inference on current manifest
+        run: |
+          mkdir -p /tmp/metascope-ci-eval
+          npx tsx scripts/eval-ai-detector.ts --manifest=eval/manifest-splits.json --output-dir=/tmp/metascope-ci-eval
+          npx tsx scripts/eval-ai-detector.ts --verify-report=/tmp/metascope-ci-eval/evaluation-results.json
+          node -e '
+            const fs = require("fs");
+            const r = JSON.parse(fs.readFileSync("/tmp/metascope-ci-eval/evaluation-results.json", "utf8"));
+            if (!r.dataset.benchmarkEligible && r.advisoryOnly !== true) {
+              throw new Error("Benchmark-ineligible evaluation result must remain advisoryOnly=true");
+            }
+            const summary = [
+              "### Evaluation Traceability",
+              "- Commit: `" + (process.env.GITHUB_SHA || r.traceability.gitCommit || "unknown") + "`",
+              "- Model: `" + r.model.id + "` SHA-256 `" + r.model.sha256 + "`",
+              "- Manifest SHA-256: `" + r.traceability.manifestSha256 + "`",
+              "- Base images: " + r.dataset.baseCount + " (benchmarkEligible=" + r.dataset.benchmarkEligible + ", advisoryOnly=" + r.advisoryOnly + ")",
+              "- Executed degradations (" + r.dataset.degradations.length + "): " + r.dataset.degradations.join(", "),
+              "- Failed/unsupported degradations: " + (r.dataset.failedDegradations.length ? r.dataset.failedDegradations.join(", ") : "none"),
+            ].join("\n");
+            console.log(summary);
+            if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+          '
+
+      - name: Upload traceable evaluation report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report-${{ github.sha }}
+          path: /tmp/metascope-ci-eval/
+
+  security:
+    name: Security & Hardening Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg & exiftool)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libimage-exiftool-perl
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dependency vulnerability audit (high+ fails build)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run security, hardening & production-upgrade tests
+        run: npx tsx --test server/lib/security.test.ts server/lib/hardening.test.ts server/lib/productionUpgrade.test.ts
+
+  docker:
+    name: Docker Build & Classifier Smoke Test
+    runs-on: ubuntu-latest
+    needs: [software-correctness, model-validation, security, evaluation]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t metascope:ci .
+
+      - name: Container smoke test (/api/health, image classification, SIGTERM exit 0)
+        run: |
+          set -euo pipefail
+          docker run -d --name metascope-smoke -p 3000:3000 metascope:ci
+          cleanup() {
+            docker rm -f metascope-smoke >/dev/null 2>&1 || true
+            rm -f /tmp/ci-smoke.jpg
+          }
+          trap cleanup EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health >/tmp/health.json; then
+              break
+            fi
+            sleep 1
+          done
+          cat /tmp/health.json
+          node -e '
+            const fs = require("fs");
+            const h = JSON.parse(fs.readFileSync("/tmp/health.json", "utf8"));
+            if (h.status !== "ok") throw new Error("health status != ok");
+            if (h.detectorMode !== "onnx") throw new Error("expected detectorMode=onnx, got " + h.detectorMode);
+            if (!h.modelFileExists) throw new Error("modelFileExists is false");
+            if (!h.trustmarkAvailable) throw new Error("trustmarkAvailable is false");
+            if (!h.tools || !h.tools.onnxRuntime || h.tools.onnxRuntime === "unavailable") {
+              throw new Error("expected onnxRuntime to be available in health.tools, got " + JSON.stringify(h.tools && h.tools.onnxRuntime));
+            }
+            console.log("Health check OK with ONNX (" + h.tools.onnxRuntime + ") & Trustmark present.");
+          '
+
+          docker exec metascope-smoke ffmpeg -v error -y -f lavfi -i testsrc2=s=512x512:d=1 -frames:v 1 /tmp/metascope-uploads/ci-smoke.jpg
+          docker cp metascope-smoke:/tmp/metascope-uploads/ci-smoke.jpg /tmp/ci-smoke.jpg
+          node -e '
+            const fs = require("fs");
+            async function run() {
+              const fd = new FormData();
+              fd.append("file", new Blob([fs.readFileSync("/tmp/ci-smoke.jpg")], { type: "image/jpeg" }), "ci-smoke.jpg");
+              const up = await fetch("http://127.0.0.1:3000/api/inspect", { method: "POST", body: fd });
+              const cookie = up.headers.get("set-cookie") || "";
+              const ownerToken = up.headers.get("x-owner-token") || "";
+              const body = await up.json();
+              if (up.status !== 202 || !body.jobId) throw new Error("upload failed: " + up.status + " " + JSON.stringify(body));
+              const headers = {};
+              if (cookie) headers.cookie = cookie;
+              if (ownerToken) headers["X-Owner-Token"] = ownerToken;
+              for (let i = 0; i < 60; i++) {
+                await new Promise(r => setTimeout(r, 500));
+                const st = await (await fetch("http://127.0.0.1:3000/api/jobs/" + body.jobId, { headers })).json();
+                if (st.status === "error") throw new Error("job error: " + st.error);
+                if (st.status === "done") {
+                  const ai = st.result?.aiDetection;
+                  if (!ai || !ai.layers) throw new Error("missing aiDetection.layers: " + JSON.stringify(ai));
+                  if (ai.verdict !== ai.layers.finalVerdict) {
+                    throw new Error("verdict mismatch: " + ai.verdict + " !== " + ai.layers.finalVerdict);
+                  }
+                  const ca = ai.layers.contentAnalysis;
+                  if (!ca || ca.kind !== "image_classifier") {
+                    throw new Error("expected image_classifier layer, got: " + JSON.stringify(ca));
+                  }
+                  if (ca.status !== "ok" && ca.status !== "inconclusive") {
+                    throw new Error("classifier layer did not run cleanly (status=" + ca.status + "): " + JSON.stringify(ca));
+                  }
+                  if (!ca.modelName || typeof ca.calibratedProbability !== "number" || !Number.isFinite(ca.calibratedProbability)) {
+                    throw new Error("classifier layer missing modelName or calibratedProbability: " + JSON.stringify(ca));
+                  }
+                  console.log("Container image classification OK:", ca.status, ca.modelName, ca.calibratedProbability);
+                  return;
+                }
+              }
+              throw new Error("job timed out");
+            }
+            run().catch(e => { console.error(e); process.exit(1); });
+          '
+
+          docker stop --time 15 metascope-smoke
+          EXIT_CODE=$(docker inspect metascope-smoke --format='{{.State.ExitCode}}')
+          echo "Container exit code after SIGTERM: ${EXIT_CODE}"
+          test "$EXIT_CODE" -eq 0

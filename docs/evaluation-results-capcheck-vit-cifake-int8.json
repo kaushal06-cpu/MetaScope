@@ -1,0 +1,1282 @@
+{
+  "schemaVersion": 3,
+  "evaluatedAt": "2026-12-20",
+  "model": {
+    "id": "capcheck-vit-cifake-int8",
+    "name": "capcheck/ai-image-detection (onnx-community int8)",
+    "repoId": "onnx-community/ai-image-detection-ONNX",
+    "revision": "e3cfe99f2841930a040a6281682c10c989965603",
+    "version": "1.0-int8",
+    "sha256": "08b349f1b535f2f0cc2a8610bbf57c27593a0364e78b6c91205c0ff2bf29d714",
+    "license": "Apache-2.0",
+    "role": "comparative_benchmark"
+  },
+  "uncertainBand": [
+    0.35,
+    0.65
+  ],
+  "dataset": {
+    "manifestPath": "eval/manifest-splits.json",
+    "targetCount": 1000,
+    "targetMet": false,
+    "benchmarkEligible": false,
+    "baseCount": 23,
+    "realBaseCount": 10,
+    "aiBaseCount": 13,
+    "localFixtureCount": 6,
+    "splitCounts": {
+      "test": 12,
+      "calibration": 8,
+      "validation": 3
+    },
+    "totalEvaluatedVariants": 276,
+    "degradations": [
+      "original",
+      "jpeg_q90",
+      "jpeg_q75",
+      "jpeg_q50",
+      "jpeg_q30",
+      "resize_50pct",
+      "center_crop_70pct",
+      "screenshot_png",
+      "whatsapp_style",
+      "instagram_style",
+      "color_adjust",
+      "metadata_stripped"
+    ],
+    "generators": {
+      "image-gen-tool": 6,
+      "camera_pre2019": 10,
+      "stable-diffusion-commons": 4,
+      "midjourney-commons": 3
+    },
+    "realPhotoDateRange": {
+      "earliest": "2006-01-04",
+      "latest": "2012-03-14"
+    },
+    "leakagePrevention": "Shared deterministic sha256(originalSourceId) split from build-eval-dataset.ts BEFORE generating degraded variants; verified zero cross-split source/hash leaks; plus leave-one-generator-out CV.",
+    "caveat": "Small reproducible regression evaluation set (23 base images, 276 degraded variants; target 1,000 NOT met). NOT a substitute for large-scale benchmark validation."
+  },
+  "calibration": {
+    "method": "temperature-scaling",
+    "fitSplit": "calibration (original + jpeg_q75, source-disjoint from validation and test)",
+    "calibrationSamples": 16,
+    "temperature": 4,
+    "nllBefore": 1.2089,
+    "nllAfter": 0.7127
+  },
+  "advisoryOnly": true,
+  "advisoryReason": "Display-only advisory mode: only 10 real base photo(s) in eval set (minimum 30 required before disabling advisory guard).",
+  "overall": {
+    "count": 276,
+    "realCount": 120,
+    "aiCount": 156,
+    "tpBand": 83,
+    "fpBand": 69,
+    "tnBand": 0,
+    "fnBand": 0,
+    "uncertainReal": 51,
+    "uncertainAi": 73,
+    "accuracyAtBand": 0.5461,
+    "accuracyAt05": 0.6123,
+    "precisionAtBand": 0.5461,
+    "recallAtBand": 0.5321,
+    "specificityAtBand": 0,
+    "fprReal": 0.575,
+    "fnrAi": 0,
+    "f1AtBand": 0.539,
+    "precisionAt05": 0.5976,
+    "recallAt05": 0.9615,
+    "specificityAt05": 0.1583,
+    "fprRealAt05": 0.8417,
+    "fnrAiAt05": 0.0385,
+    "f1At05": 0.7371,
+    "auroc": 0.4851,
+    "auprc": 0.5639,
+    "brier": 0.2626,
+    "ece": 0.1548,
+    "meanCalibratedProbReal": 0.6505,
+    "meanCalibratedProbAi": 0.6512,
+    "uncertainRate": 0.4493,
+    "ci95": {
+      "fprReal": {
+        "low": 0.4856,
+        "high": 0.6598
+      },
+      "recallAtBand": {
+        "low": 0.4539,
+        "high": 0.6086
+      },
+      "specificityAtBand": {
+        "low": 0,
+        "high": 0.031
+      },
+      "accuracyAt05": {
+        "low": 0.5537,
+        "high": 0.6679
+      }
+    }
+  },
+  "overallOriginal": {
+    "count": 23,
+    "realCount": 10,
+    "aiCount": 13,
+    "tpBand": 7,
+    "fpBand": 6,
+    "tnBand": 0,
+    "fnBand": 0,
+    "uncertainReal": 4,
+    "uncertainAi": 6,
+    "accuracyAtBand": 0.5385,
+    "accuracyAt05": 0.5652,
+    "precisionAtBand": 0.5385,
+    "recallAtBand": 0.5385,
+    "specificityAtBand": 0,
+    "fprReal": 0.6,
+    "fnrAi": 0,
+    "f1AtBand": 0.5385,
+    "precisionAt05": 0.5714,
+    "recallAt05": 0.9231,
+    "specificityAt05": 0.1,
+    "fprRealAt05": 0.9,
+    "fnrAiAt05": 0.0769,
+    "f1At05": 0.7059,
+    "auroc": 0.4923,
+    "auprc": 0.594,
+    "brier": 0.2633,
+    "ece": 0.115,
+    "meanCalibratedProbReal": 0.6536,
+    "meanCalibratedProbAi": 0.6533,
+    "uncertainRate": 0.4348,
+    "ci95": {
+      "fprReal": {
+        "low": 0.3127,
+        "high": 0.8318
+      },
+      "recallAtBand": {
+        "low": 0.2914,
+        "high": 0.7679
+      },
+      "specificityAtBand": {
+        "low": 0,
+        "high": 0.2775
+      },
+      "accuracyAt05": {
+        "low": 0.3681,
+        "high": 0.7437
+      }
+    }
+  },
+  "overallValidation": {
+    "count": 36,
+    "realCount": 24,
+    "aiCount": 12,
+    "tpBand": 1,
+    "fpBand": 12,
+    "tnBand": 0,
+    "fnBand": 0,
+    "uncertainReal": 12,
+    "uncertainAi": 11,
+    "accuracyAtBand": 0.0769,
+    "accuracyAt05": 0.3333,
+    "precisionAtBand": 0.0769,
+    "recallAtBand": 0.0833,
+    "specificityAtBand": 0,
+    "fprReal": 0.5,
+    "fnrAi": 0,
+    "f1AtBand": 0.08,
+    "precisionAt05": 0.3333,
+    "recallAt05": 1,
+    "specificityAt05": 0,
+    "fprRealAt05": 1,
+    "fnrAiAt05": 0,
+    "f1At05": 0.5,
+    "auroc": 0.5,
+    "auprc": 0.3273,
+    "brier": 0.3573,
+    "ece": 0.5596,
+    "meanCalibratedProbReal": 0.6765,
+    "meanCalibratedProbAi": 0.634,
+    "uncertainRate": 0.6389,
+    "ci95": {
+      "fprReal": {
+        "low": 0.3143,
+        "high": 0.6857
+      },
+      "recallAtBand": {
+        "low": 0.0149,
+        "high": 0.3539
+      },
+      "specificityAtBand": {
+        "low": 0,
+        "high": 0.138
+      },
+      "accuracyAt05": {
+        "low": 0.2021,
+        "high": 0.4967
+      }
+    }
+  },
+  "overallTest": {
+    "count": 144,
+    "realCount": 60,
+    "aiCount": 84,
+    "tpBand": 58,
+    "fpBand": 35,
+    "tnBand": 0,
+    "fnBand": 0,
+    "uncertainReal": 25,
+    "uncertainAi": 26,
+    "accuracyAtBand": 0.6237,
+    "accuracyAt05": 0.6667,
+    "precisionAtBand": 0.6237,
+    "recallAtBand": 0.6905,
+    "specificityAtBand": 0,
+    "fprReal": 0.5833,
+    "fnrAi": 0,
+    "f1AtBand": 0.6554,
+    "precisionAt05": 0.6364,
+    "recallAt05": 1,
+    "specificityAt05": 0.2,
+    "fprRealAt05": 0.8,
+    "fnrAiAt05": 0,
+    "f1At05": 0.7778,
+    "auroc": 0.5722,
+    "auprc": 0.67,
+    "brier": 0.2442,
+    "ece": 0.2276,
+    "meanCalibratedProbReal": 0.6448,
+    "meanCalibratedProbAi": 0.6756,
+    "uncertainRate": 0.3542,
+    "ci95": {
+      "fprReal": {
+        "low": 0.4573,
+        "high": 0.6994
+      },
+      "recallAtBand": {
+        "low": 0.5851,
+        "high": 0.7792
+      },
+      "specificityAtBand": {
+        "low": 0,
+        "high": 0.0602
+      },
+      "accuracyAt05": {
+        "low": 0.5862,
+        "high": 0.7384
+      }
+    }
+  },
+  "overallOriginalTest": {
+    "count": 12,
+    "realCount": 5,
+    "aiCount": 7,
+    "tpBand": 5,
+    "fpBand": 3,
+    "tnBand": 0,
+    "fnBand": 0,
+    "uncertainReal": 2,
+    "uncertainAi": 2,
+    "accuracyAtBand": 0.625,
+    "accuracyAt05": 0.6667,
+    "precisionAtBand": 0.625,
+    "recallAtBand": 0.7143,
+    "specificityAtBand": 0,
+    "fprReal": 0.6,
+    "fnrAi": 0,
+    "f1AtBand": 0.6667,
+    "precisionAt05": 0.6364,
+    "recallAt05": 1,
+    "specificityAt05": 0.2,
+    "fprRealAt05": 0.8,
+    "fnrAiAt05": 0,
+    "f1At05": 0.7778,
+    "auroc": 0.5714,
+    "auprc": 0.6977,
+    "brier": 0.2432,
+    "ece": 0.2311,
+    "meanCalibratedProbReal": 0.6468,
+    "meanCalibratedProbAi": 0.6805,
+    "uncertainRate": 0.3333,
+    "ci95": {
+      "fprReal": {
+        "low": 0.2307,
+        "high": 0.8824
+      },
+      "recallAtBand": {
+        "low": 0.3589,
+        "high": 0.9178
+      },
+      "specificityAtBand": {
+        "low": 0,
+        "high": 0.4345
+      },
+      "accuracyAt05": {
+        "low": 0.3906,
+        "high": 0.8619
+      }
+    }
+  },
+  "perGenerator": {
+    "image-gen-tool": {
+      "count": 192,
+      "realCount": 120,
+      "aiCount": 72,
+      "tpBand": 23,
+      "fpBand": 69,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 51,
+      "uncertainAi": 49,
+      "accuracyAtBand": 0.25,
+      "accuracyAt05": 0.4427,
+      "precisionAtBand": 0.25,
+      "recallAtBand": 0.3194,
+      "specificityAtBand": 0,
+      "fprReal": 0.575,
+      "fnrAi": 0,
+      "f1AtBand": 0.2805,
+      "precisionAt05": 0.3952,
+      "recallAt05": 0.9167,
+      "specificityAt05": 0.1583,
+      "fprRealAt05": 0.8417,
+      "fnrAiAt05": 0.0833,
+      "f1At05": 0.5523,
+      "auroc": 0.3466,
+      "auprc": 0.2874,
+      "brier": 0.336,
+      "ece": 0.3495,
+      "meanCalibratedProbReal": 0.6505,
+      "meanCalibratedProbAi": 0.596,
+      "uncertainRate": 0.5208,
+      "ci95": {
+        "fprReal": {
+          "low": 0.4856,
+          "high": 0.6598
+        },
+        "recallAtBand": {
+          "low": 0.2233,
+          "high": 0.4339
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.031
+        },
+        "accuracyAt05": {
+          "low": 0.3743,
+          "high": 0.5134
+        }
+      }
+    },
+    "camera_pre2019": {
+      "count": 120,
+      "realCount": 120,
+      "aiCount": 0,
+      "tpBand": 0,
+      "fpBand": 69,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 51,
+      "uncertainAi": 0,
+      "accuracyAtBand": 0,
+      "accuracyAt05": 0.1583,
+      "precisionAtBand": 0,
+      "recallAtBand": null,
+      "specificityAtBand": 0,
+      "fprReal": 0.575,
+      "fnrAi": null,
+      "f1AtBand": null,
+      "precisionAt05": 0,
+      "recallAt05": null,
+      "specificityAt05": 0.1583,
+      "fprRealAt05": 0.8417,
+      "fnrAiAt05": null,
+      "f1At05": null,
+      "auroc": null,
+      "auprc": null,
+      "brier": 0.4353,
+      "ece": 0.6505,
+      "meanCalibratedProbReal": 0.6505,
+      "meanCalibratedProbAi": null,
+      "uncertainRate": 0.425,
+      "ci95": {
+        "fprReal": {
+          "low": 0.4856,
+          "high": 0.6598
+        },
+        "recallAtBand": null,
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.031
+        },
+        "accuracyAt05": {
+          "low": 0.1038,
+          "high": 0.2341
+        }
+      }
+    },
+    "stable-diffusion-commons": {
+      "count": 168,
+      "realCount": 120,
+      "aiCount": 48,
+      "tpBand": 26,
+      "fpBand": 69,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 51,
+      "uncertainAi": 22,
+      "accuracyAtBand": 0.2737,
+      "accuracyAt05": 0.3988,
+      "precisionAtBand": 0.2737,
+      "recallAtBand": 0.5417,
+      "specificityAtBand": 0,
+      "fprReal": 0.575,
+      "fnrAi": 0,
+      "f1AtBand": 0.3636,
+      "precisionAt05": 0.3221,
+      "recallAt05": 1,
+      "specificityAt05": 0.1583,
+      "fprRealAt05": 0.8417,
+      "fnrAiAt05": 0,
+      "f1At05": 0.4873,
+      "auroc": 0.4917,
+      "auprc": 0.26,
+      "brier": 0.3438,
+      "ece": 0.3684,
+      "meanCalibratedProbReal": 0.6505,
+      "meanCalibratedProbAi": 0.6633,
+      "uncertainRate": 0.4345,
+      "ci95": {
+        "fprReal": {
+          "low": 0.4856,
+          "high": 0.6598
+        },
+        "recallAtBand": {
+          "low": 0.4029,
+          "high": 0.6742
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.031
+        },
+        "accuracyAt05": {
+          "low": 0.3278,
+          "high": 0.4743
+        }
+      }
+    },
+    "midjourney-commons": {
+      "count": 156,
+      "realCount": 120,
+      "aiCount": 36,
+      "tpBand": 34,
+      "fpBand": 69,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 51,
+      "uncertainAi": 2,
+      "accuracyAtBand": 0.3301,
+      "accuracyAt05": 0.3526,
+      "precisionAtBand": 0.3301,
+      "recallAtBand": 0.9444,
+      "specificityAtBand": 0,
+      "fprReal": 0.575,
+      "fnrAi": 0,
+      "f1AtBand": 0.4892,
+      "precisionAt05": 0.2628,
+      "recallAt05": 1,
+      "specificityAt05": 0.1583,
+      "fprRealAt05": 0.8417,
+      "fnrAiAt05": 0,
+      "f1At05": 0.4162,
+      "auroc": 0.7532,
+      "auprc": 0.5432,
+      "brier": 0.3504,
+      "ece": 0.4416,
+      "meanCalibratedProbReal": 0.6505,
+      "meanCalibratedProbAi": 0.7454,
+      "uncertainRate": 0.3397,
+      "ci95": {
+        "fprReal": {
+          "low": 0.4856,
+          "high": 0.6598
+        },
+        "recallAtBand": {
+          "low": 0.8186,
+          "high": 0.9846
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.031
+        },
+        "accuracyAt05": {
+          "low": 0.282,
+          "high": 0.4303
+        }
+      }
+    }
+  },
+  "heldOutGenerators": {
+    "image-gen-tool": {
+      "temperature": 3.3,
+      "metrics": {
+        "count": 132,
+        "realCount": 60,
+        "aiCount": 72,
+        "tpBand": 23,
+        "fpBand": 38,
+        "tnBand": 0,
+        "fnBand": 0,
+        "uncertainReal": 22,
+        "uncertainAi": 49,
+        "accuracyAtBand": 0.377,
+        "accuracyAt05": 0.5909,
+        "precisionAtBand": 0.377,
+        "recallAtBand": 0.3194,
+        "specificityAtBand": 0,
+        "fprReal": 0.6333,
+        "fnrAi": 0,
+        "f1AtBand": 0.3459,
+        "precisionAt05": 0.5789,
+        "recallAt05": 0.9167,
+        "specificityAt05": 0.2,
+        "fprRealAt05": 0.8,
+        "fnrAiAt05": 0.0833,
+        "f1At05": 0.7097,
+        "auroc": 0.3623,
+        "auprc": 0.4478,
+        "brier": 0.2985,
+        "ece": 0.37,
+        "meanCalibratedProbReal": 0.6699,
+        "meanCalibratedProbAi": 0.6138,
+        "uncertainRate": 0.5379,
+        "ci95": {
+          "fprReal": {
+            "low": 0.5068,
+            "high": 0.7438
+          },
+          "recallAtBand": {
+            "low": 0.2233,
+            "high": 0.4339
+          },
+          "specificityAtBand": {
+            "low": 0,
+            "high": 0.0602
+          },
+          "accuracyAt05": {
+            "low": 0.5056,
+            "high": 0.6711
+          }
+        }
+      }
+    },
+    "stable-diffusion-commons": {
+      "temperature": 3.4,
+      "metrics": {
+        "count": 108,
+        "realCount": 60,
+        "aiCount": 48,
+        "tpBand": 26,
+        "fpBand": 37,
+        "tnBand": 0,
+        "fnBand": 0,
+        "uncertainReal": 23,
+        "uncertainAi": 22,
+        "accuracyAtBand": 0.4127,
+        "accuracyAt05": 0.5556,
+        "precisionAtBand": 0.4127,
+        "recallAtBand": 0.5417,
+        "specificityAtBand": 0,
+        "fprReal": 0.6167,
+        "fnrAi": 0,
+        "f1AtBand": 0.4685,
+        "precisionAt05": 0.5,
+        "recallAt05": 1,
+        "specificityAt05": 0.2,
+        "fprRealAt05": 0.8,
+        "fnrAiAt05": 0,
+        "f1At05": 0.6667,
+        "auroc": 0.4778,
+        "auprc": 0.3987,
+        "brier": 0.2993,
+        "ece": 0.2316,
+        "meanCalibratedProbReal": 0.6659,
+        "meanCalibratedProbAi": 0.6888,
+        "uncertainRate": 0.4167,
+        "ci95": {
+          "fprReal": {
+            "low": 0.4902,
+            "high": 0.7291
+          },
+          "recallAtBand": {
+            "low": 0.4029,
+            "high": 0.6742
+          },
+          "specificityAtBand": {
+            "low": 0,
+            "high": 0.0602
+          },
+          "accuracyAt05": {
+            "low": 0.4615,
+            "high": 0.6458
+          }
+        }
+      }
+    },
+    "midjourney-commons": {
+      "temperature": 3.15,
+      "metrics": {
+        "count": 96,
+        "realCount": 60,
+        "aiCount": 36,
+        "tpBand": 34,
+        "fpBand": 41,
+        "tnBand": 0,
+        "fnBand": 0,
+        "uncertainReal": 19,
+        "uncertainAi": 2,
+        "accuracyAtBand": 0.4533,
+        "accuracyAt05": 0.5,
+        "precisionAtBand": 0.4533,
+        "recallAtBand": 0.9444,
+        "specificityAtBand": 0,
+        "fprReal": 0.6833,
+        "fnrAi": 0,
+        "f1AtBand": 0.6126,
+        "precisionAt05": 0.4286,
+        "recallAt05": 1,
+        "specificityAt05": 0.2,
+        "fprRealAt05": 0.8,
+        "fnrAiAt05": 0,
+        "f1At05": 0.6,
+        "auroc": 0.7926,
+        "auprc": 0.7161,
+        "brier": 0.3143,
+        "ece": 0.3457,
+        "meanCalibratedProbReal": 0.6763,
+        "meanCalibratedProbAi": 0.7947,
+        "uncertainRate": 0.2188,
+        "ci95": {
+          "fprReal": {
+            "low": 0.5577,
+            "high": 0.7869
+          },
+          "recallAtBand": {
+            "low": 0.8186,
+            "high": 0.9846
+          },
+          "specificityAtBand": {
+            "low": 0,
+            "high": 0.0602
+          },
+          "accuracyAt05": {
+            "low": 0.4019,
+            "high": 0.5981
+          }
+        }
+      }
+    }
+  },
+  "perDegradation": {
+    "original": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.5652,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.5714,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.1,
+      "fprRealAt05": 0.9,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7059,
+      "auroc": 0.4923,
+      "auprc": 0.594,
+      "brier": 0.2633,
+      "ece": 0.115,
+      "meanCalibratedProbReal": 0.6536,
+      "meanCalibratedProbAi": 0.6533,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.3681,
+          "high": 0.7437
+        }
+      }
+    },
+    "jpeg_q90": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6087,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.5909,
+      "recallAt05": 1,
+      "specificityAt05": 0.1,
+      "fprRealAt05": 0.9,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7429,
+      "auroc": 0.4923,
+      "auprc": 0.5988,
+      "brier": 0.2632,
+      "ece": 0.1552,
+      "meanCalibratedProbReal": 0.6541,
+      "meanCalibratedProbAi": 0.6544,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4079,
+          "high": 0.7784
+        }
+      }
+    },
+    "jpeg_q75": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6522,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.619,
+      "recallAt05": 1,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7647,
+      "auroc": 0.4846,
+      "auprc": 0.5877,
+      "brier": 0.2613,
+      "ece": 0.1971,
+      "meanCalibratedProbReal": 0.6507,
+      "meanCalibratedProbAi": 0.6549,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4489,
+          "high": 0.8119
+        }
+      }
+    },
+    "jpeg_q50": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6522,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.619,
+      "recallAt05": 1,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7647,
+      "auroc": 0.4846,
+      "auprc": 0.5921,
+      "brier": 0.2628,
+      "ece": 0.1984,
+      "meanCalibratedProbReal": 0.6523,
+      "meanCalibratedProbAi": 0.6537,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4489,
+          "high": 0.8119
+        }
+      }
+    },
+    "jpeg_q30": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6087,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.5909,
+      "recallAt05": 1,
+      "specificityAt05": 0.1,
+      "fprRealAt05": 0.9,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7429,
+      "auroc": 0.4846,
+      "auprc": 0.5933,
+      "brier": 0.2627,
+      "ece": 0.1553,
+      "meanCalibratedProbReal": 0.6544,
+      "meanCalibratedProbAi": 0.657,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4079,
+          "high": 0.7784
+        }
+      }
+    },
+    "resize_50pct": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6522,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.619,
+      "recallAt05": 1,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7647,
+      "auroc": 0.5077,
+      "auprc": 0.6016,
+      "brier": 0.262,
+      "ece": 0.2001,
+      "meanCalibratedProbReal": 0.6526,
+      "meanCalibratedProbAi": 0.6571,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4489,
+          "high": 0.8119
+        }
+      }
+    },
+    "center_crop_70pct": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 6,
+      "fpBand": 4,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 6,
+      "uncertainAi": 7,
+      "accuracyAtBand": 0.6,
+      "accuracyAt05": 0.6087,
+      "precisionAtBand": 0.6,
+      "recallAtBand": 0.4615,
+      "specificityAtBand": 0,
+      "fprReal": 0.4,
+      "fnrAi": 0,
+      "f1AtBand": 0.5217,
+      "precisionAt05": 0.6,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7273,
+      "auroc": 0.4846,
+      "auprc": 0.5501,
+      "brier": 0.2618,
+      "ece": 0.1972,
+      "meanCalibratedProbReal": 0.6262,
+      "meanCalibratedProbAi": 0.6197,
+      "uncertainRate": 0.5652,
+      "ci95": {
+        "fprReal": {
+          "low": 0.1682,
+          "high": 0.6873
+        },
+        "recallAtBand": {
+          "low": 0.2321,
+          "high": 0.7086
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4079,
+          "high": 0.7784
+        }
+      }
+    },
+    "screenshot_png": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6522,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.619,
+      "recallAt05": 1,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0,
+      "f1At05": 0.7647,
+      "auroc": 0.4615,
+      "auprc": 0.5782,
+      "brier": 0.2653,
+      "ece": 0.2002,
+      "meanCalibratedProbReal": 0.6558,
+      "meanCalibratedProbAi": 0.6512,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4489,
+          "high": 0.8119
+        }
+      }
+    },
+    "whatsapp_style": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6087,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.6,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7273,
+      "auroc": 0.5,
+      "auprc": 0.5961,
+      "brier": 0.2628,
+      "ece": 0.1558,
+      "meanCalibratedProbReal": 0.6518,
+      "meanCalibratedProbAi": 0.6536,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4079,
+          "high": 0.7784
+        }
+      }
+    },
+    "instagram_style": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.6087,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.6,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.2,
+      "fprRealAt05": 0.8,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7273,
+      "auroc": 0.4923,
+      "auprc": 0.594,
+      "brier": 0.2624,
+      "ece": 0.155,
+      "meanCalibratedProbReal": 0.6535,
+      "meanCalibratedProbAi": 0.6557,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.4079,
+          "high": 0.7784
+        }
+      }
+    },
+    "color_adjust": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 5,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 5,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5833,
+      "accuracyAt05": 0.5652,
+      "precisionAtBand": 0.5833,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.5,
+      "fnrAi": 0,
+      "f1AtBand": 0.56,
+      "precisionAt05": 0.5714,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.1,
+      "fprRealAt05": 0.9,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7059,
+      "auroc": 0.4846,
+      "auprc": 0.5925,
+      "brier": 0.2608,
+      "ece": 0.1153,
+      "meanCalibratedProbReal": 0.6468,
+      "meanCalibratedProbAi": 0.6503,
+      "uncertainRate": 0.4783,
+      "ci95": {
+        "fprReal": {
+          "low": 0.2366,
+          "high": 0.7634
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.3681,
+          "high": 0.7437
+        }
+      }
+    },
+    "metadata_stripped": {
+      "count": 23,
+      "realCount": 10,
+      "aiCount": 13,
+      "tpBand": 7,
+      "fpBand": 6,
+      "tnBand": 0,
+      "fnBand": 0,
+      "uncertainReal": 4,
+      "uncertainAi": 6,
+      "accuracyAtBand": 0.5385,
+      "accuracyAt05": 0.5652,
+      "precisionAtBand": 0.5385,
+      "recallAtBand": 0.5385,
+      "specificityAtBand": 0,
+      "fprReal": 0.6,
+      "fnrAi": 0,
+      "f1AtBand": 0.5385,
+      "precisionAt05": 0.5714,
+      "recallAt05": 0.9231,
+      "specificityAt05": 0.1,
+      "fprRealAt05": 0.9,
+      "fnrAiAt05": 0.0769,
+      "f1At05": 0.7059,
+      "auroc": 0.4923,
+      "auprc": 0.594,
+      "brier": 0.2633,
+      "ece": 0.115,
+      "meanCalibratedProbReal": 0.6536,
+      "meanCalibratedProbAi": 0.6533,
+      "uncertainRate": 0.4348,
+      "ci95": {
+        "fprReal": {
+          "low": 0.3127,
+          "high": 0.8318
+        },
+        "recallAtBand": {
+          "low": 0.2914,
+          "high": 0.7679
+        },
+        "specificityAtBand": {
+          "low": 0,
+          "high": 0.2775
+        },
+        "accuracyAt05": {
+          "low": 0.3681,
+          "high": 0.7437
+        }
+      }
+    }
+  }
+}
